@@ -1,16 +1,96 @@
-# React + Vite
+# Digital Crime Portal
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+A modern, full-stack web application designed to facilitate the reporting and tracking of digital crimes. The platform allows citizens to securely file complaints, track the status of their cases, and view their complaint history.
 
-Currently, two official plugins are available:
+## 🚀 Features
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- **User Authentication**: Secure user registration and login system.
+- **File Complaints**: Easy-to-use form to report digital crimes, with support for file uploads (evidence).
+- **Track Cases**: Users can track the real-time progress and status of their filed complaints.
+- **Dashboard**: A centralized interface to view complaint history and specific case details.
+- **Protected Routes**: Ensures that sensitive information and reporting tools are only accessible to authenticated users.
 
-## React Compiler
+## 🛠️ Tech Stack
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+**Frontend:**
+- [React](https://react.dev/) (v19)
+- [Vite](https://vitejs.dev/) - Next Generation Frontend Tooling
+- [React Router DOM](https://reactrouter.com/) - Declarative routing
+- Context API - Application state management
+- [Axios](https://axios-http.com/) - Promise-based HTTP client
 
-## Expanding the Oxlint configuration
+**Backend:**
+- [Node.js](https://nodejs.org/) & [Express.js](https://expressjs.com/)
+- [MongoDB](https://www.mongodb.com/) & [Mongoose](https://mongoosejs.com/) - Database and Object Data Modeling (ODM)
+- [Multer](https://github.com/expressjs/multer) - Middleware for handling `multipart/form-data` (evidence file uploads)
+- [CORS](https://github.com/expressjs/cors) & [Dotenv](https://github.com/motdotla/dotenv)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and Oxlint's TypeScript related rules in your project.
+## 📁 Project Structure
+
+The repository contains both the frontend and backend code within a single project folder:
+
+- `/src`: Contains the React frontend code (Components, Contexts, styling, etc.)
+- `/server`: Contains the Node.js/Express backend code (Mongoose Models, API Routes, etc.)
+- `/public`: Static assets
+
+## 🚦 Getting Started
+
+Follow these instructions to get a copy of the project up and running on your local machine for development and testing.
+
+### Prerequisites
+
+- [Node.js](https://nodejs.org/) installed on your machine
+- [MongoDB](https://www.mongodb.com/) running locally or a MongoDB Atlas cluster URI
+
+### Installation
+
+1. **Clone the repository:**
+   ```bash
+   git clone https://github.com/your-username/digital-crime-portal.git
+   cd digital-crime-portal
+   ```
+
+2. **Install Frontend Dependencies:**
+   Run the following command in the root directory:
+   ```bash
+   npm install
+   ```
+
+3. **Install Backend Dependencies:**
+   Navigate to the server folder and install dependencies:
+   ```bash
+   cd server
+   npm install
+   cd ..
+   ```
+
+4. **Environment Variables:**
+   - Create a `.env` file inside the `server` directory.
+   - Add the required environment variables (e.g., `MONGO_URI`, `PORT`, `JWT_SECRET`).
+
+### Running the Application
+
+You will need two terminal windows to run both the frontend and backend simultaneously.
+
+**1. Start the Backend Server:**
+```bash
+cd server
+node index.js
+# or npm start if configured
+```
+
+**2. Start the Frontend Development Server:**
+```bash
+# In the root directory
+npm run dev
+```
+
+The React app will typically be available at `http://localhost:5173/`, communicating with your backend API.
+
+## 🤝 Contributing
+
+Contributions, issues, and feature requests are welcome!
+
+## 📝 License
+
+This project is open-source and available under the ISC License.

@@ -1,15 +1,30 @@
+// ============================================
+// ReportForm.jsx — File a Complaint or FIR
+// ============================================
+// A form where users can submit a new complaint
+// or FIR. Supports:
+// - Toggling between Complaint and FIR type
+// - Text fields for title, description, evidence, suspect info
+// - Image uploads with preview (max 5 images)
+// - Success modal showing the tracking ID after submission
+// ============================================
+
 import React, { useState, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import axios from 'axios';
 import { useAuth } from '../context/AuthContext';
 import './ReportForm.css';
 
+// --- Available crime categories for the dropdown ---
 const CATEGORIES = ['Theft', 'Cybercrime', 'Assault', 'Fraud', 'Vandalism', 'Harassment', 'Missing Person', 'Other'];
 
 function ReportForm() {
+  // --- Get the logged-in user ---
   const { user } = useAuth();
+
+  // --- Form field values ---
   const [formData, setFormData] = useState({
-    type: 'complaint',
+    type: 'complaint',  // "complaint" or "fir"
     title: '',
     description: '',
     category: 'Other',
@@ -17,57 +32,73 @@ function ReportForm() {
     evidence: '',
     suspectInfo: '',
   });
-  const [images, setImages] = useState([]);
-  const [imagePreviews, setImagePreviews] = useState([]);
+
+  // --- Image upload state ---
+  const [images, setImages] = useState([]);            // Actual File objects
+  const [imagePreviews, setImagePreviews] = useState([]); // Preview URLs for display
+
+  // --- UI state ---
   const [loading, setLoading] = useState(false);
-  const [success, setSuccess] = useState(null);
+  const [success, setSuccess] = useState(null);  // Holds the saved complaint data on success
   const [error, setError] = useState('');
+
+  // --- Ref to the hidden file input (so we can trigger it from a custom button) ---
   const fileInputRef = useRef(null);
 
+  // --- Update form fields when the user types ---
   const handleChange = (e) => {
     const { name, value } = e.target;
-    setFormData((prev) => ({ ...prev, [name]: value }));
+    setFormData(prev => ({ ...prev, [name]: value }));
   };
 
+  // --- Handle image file selection ---
   const handleImageChange = (e) => {
     const files = Array.from(e.target.files);
+
+    // Don't allow more than 5 images total
     if (images.length + files.length > 5) {
       setError('You can upload a maximum of 5 images.');
       return;
     }
 
-    const validFiles = files.filter(f => {
-      const valid = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'].includes(f.type);
-      if (!valid) setError(`"${f.name}" is not a supported image format.`);
-      return valid;
+    // Filter out non-image files
+    const allowedTypes = ['image/jpeg', 'image/jpg', 'image/png', 'image/gif', 'image/webp'];
+    const validFiles = files.filter(file => {
+      const isValid = allowedTypes.includes(file.type);
+      if (!isValid) setError(`"${file.name}" is not a supported image format.`);
+      return isValid;
     });
 
-    setImages((prev) => [...prev, ...validFiles]);
+    // Add valid files to the list
+    setImages(prev => [...prev, ...validFiles]);
 
-    // Generate previews
-    validFiles.forEach((file) => {
+    // Generate preview URLs for each image using FileReader
+    validFiles.forEach(file => {
       const reader = new FileReader();
       reader.onload = (e) => {
-        setImagePreviews((prev) => [...prev, { name: file.name, url: e.target.result }]);
+        setImagePreviews(prev => [...prev, { name: file.name, url: e.target.result }]);
       };
       reader.readAsDataURL(file);
     });
 
-    // Reset file input so the same file can be selected again
+    // Reset the file input so the same file can be selected again if removed
     if (fileInputRef.current) fileInputRef.current.value = '';
   };
 
+  // --- Remove an image by its index ---
   const removeImage = (index) => {
-    setImages((prev) => prev.filter((_, i) => i !== index));
-    setImagePreviews((prev) => prev.filter((_, i) => i !== index));
+    setImages(prev => prev.filter((_, i) => i !== index));
+    setImagePreviews(prev => prev.filter((_, i) => i !== index));
   };
 
+  // --- Submit the form ---
   const handleSubmit = async (e) => {
     e.preventDefault();
     setLoading(true);
     setError('');
 
     try {
+      // Build a FormData object (needed for file uploads)
       const payload = new FormData();
       payload.append('type', formData.type);
       payload.append('title', formData.title);
@@ -79,14 +110,17 @@ function ReportForm() {
       payload.append('userId', user._id);
       payload.append('userName', user.name);
 
-      images.forEach((img) => {
+      // Attach each image file
+      images.forEach(img => {
         payload.append('evidenceImages', img);
       });
 
+      // Send to the API
       const res = await axios.post('/api/complaints', payload, {
         headers: { 'Content-Type': 'multipart/form-data' },
       });
 
+      // On success, show the success modal and reset the form
       setSuccess(res.data);
       setFormData({
         type: 'complaint',
@@ -109,13 +143,16 @@ function ReportForm() {
   return (
     <div className="page-wrapper">
       <div className="report-section">
+
+        {/* Page header */}
         <div className="report-header">
           <h1>📝 FILE A REPORT</h1>
           <p>Submit a complaint or register an FIR with all relevant details</p>
         </div>
 
         <div className="glass-card">
-          {/* Type Toggle */}
+
+          {/* ========== TYPE TOGGLE (Complaint vs FIR) ========== */}
           <div className="report-type-toggle">
             <button
               className={`report-type-btn complaint ${formData.type === 'complaint' ? 'active' : ''}`}
@@ -135,6 +172,7 @@ function ReportForm() {
             </button>
           </div>
 
+          {/* ========== ERROR MESSAGE ========== */}
           {error && (
             <div style={{
               padding: '10px 14px',
@@ -150,9 +188,11 @@ function ReportForm() {
             </div>
           )}
 
+          {/* ========== THE FORM ========== */}
           <form onSubmit={handleSubmit}>
             <div className="report-form-grid">
-              {/* Title */}
+
+              {/* Title field */}
               <div className="form-group full-width">
                 <label className="form-label">Title *</label>
                 <input
@@ -167,7 +207,7 @@ function ReportForm() {
                 />
               </div>
 
-              {/* Category */}
+              {/* Category dropdown */}
               <div className="form-group">
                 <label className="form-label">Crime Category *</label>
                 <select
@@ -177,13 +217,13 @@ function ReportForm() {
                   onChange={handleChange}
                   id="report-category"
                 >
-                  {CATEGORIES.map((cat) => (
+                  {CATEGORIES.map(cat => (
                     <option key={cat} value={cat}>{cat}</option>
                   ))}
                 </select>
               </div>
 
-              {/* Location */}
+              {/* Location field */}
               <div className="form-group">
                 <label className="form-label">Location</label>
                 <input
@@ -197,7 +237,7 @@ function ReportForm() {
                 />
               </div>
 
-              {/* Description */}
+              {/* Description textarea */}
               <div className="form-group full-width">
                 <label className="form-label">Description *</label>
                 <textarea
@@ -212,7 +252,7 @@ function ReportForm() {
                 ></textarea>
               </div>
 
-              {/* Evidence Text */}
+              {/* Evidence text details */}
               <div className="form-group full-width">
                 <label className="form-label">Evidence Details</label>
                 <textarea
@@ -226,9 +266,11 @@ function ReportForm() {
                 ></textarea>
               </div>
 
-              {/* Evidence Image Upload */}
+              {/* ========== IMAGE UPLOAD AREA ========== */}
               <div className="form-group full-width">
                 <label className="form-label">Evidence Images (max 5)</label>
+
+                {/* Clickable upload zone — triggers the hidden file input */}
                 <div className="image-upload-area" onClick={() => fileInputRef.current?.click()}>
                   <input
                     ref={fileInputRef}
@@ -246,7 +288,7 @@ function ReportForm() {
                   </div>
                 </div>
 
-                {/* Image Previews */}
+                {/* Image previews — show thumbnails of selected images */}
                 {imagePreviews.length > 0 && (
                   <div className="image-preview-grid">
                     {imagePreviews.map((img, idx) => (
@@ -267,7 +309,7 @@ function ReportForm() {
                 )}
               </div>
 
-              {/* Suspect Info */}
+              {/* Suspect information */}
               <div className="form-group full-width">
                 <label className="form-label">Suspect Information</label>
                 <textarea
@@ -282,6 +324,7 @@ function ReportForm() {
               </div>
             </div>
 
+            {/* Submit button — label changes based on type */}
             <div className="report-submit-section">
               <button
                 type="submit"
@@ -301,7 +344,8 @@ function ReportForm() {
         </div>
       </div>
 
-      {/* Success Modal */}
+      {/* ========== SUCCESS MODAL ========== */}
+      {/* Shows up after a successful submission with the tracking ID */}
       {success && (
         <div className="report-success-overlay" onClick={() => setSuccess(null)}>
           <div className="glass-card report-success-modal" onClick={(e) => e.stopPropagation()}>

@@ -1,16 +1,28 @@
+// ============================================
+// LandingPage.jsx — Public Landing Page
+// ============================================
+// The first page visitors see before logging in.
+// Shows a hero section, stats, features, how-it-works
+// steps, and a call-to-action. Also opens the
+// login/register modal.
+// ============================================
+
 import React, { useState } from 'react';
 import AuthModal from './AuthModal';
 import './LandingPage.css';
 
 function LandingPage() {
-  const [showAuth, setShowAuth] = useState(false);
-  const [authMode, setAuthMode] = useState('login');
+  // --- State for the auth modal (login/register popup) ---
+  const [showAuth, setShowAuth] = useState(false);     // Is the modal visible?
+  const [authMode, setAuthMode] = useState('login');   // Which tab to show first
 
+  // --- Open the auth modal in login mode ---
   const openLogin = () => {
     setAuthMode('login');
     setShowAuth(true);
   };
 
+  // --- Open the auth modal in register mode ---
   const openRegister = () => {
     setAuthMode('register');
     setShowAuth(true);
@@ -18,7 +30,9 @@ function LandingPage() {
 
   return (
     <div className="landing">
-      {/* Hero */}
+
+      {/* ========== HERO SECTION ========== */}
+      {/* The big intro area with the app name and main buttons */}
       <section className="hero" id="hero">
         <div className="hero-badge">
           <span className="hero-badge-dot"></span>
@@ -33,6 +47,7 @@ function LandingPage() {
           Our secure platform ensures your voice is heard and justice is served.
         </p>
 
+        {/* Main action buttons */}
         <div className="hero-actions">
           <button className="btn btn-primary btn-lg" onClick={openRegister} id="hero-report-btn">
             ⚡ Report a Crime
@@ -42,13 +57,15 @@ function LandingPage() {
           </button>
         </div>
 
+        {/* Scroll indicator */}
         <div className="hero-scroll">
           <span>Scroll</span>
           <div className="hero-scroll-line"></div>
         </div>
       </section>
 
-      {/* Stats */}
+      {/* ========== STATS SECTION ========== */}
+      {/* Shows impressive numbers to build trust */}
       <section className="stats-section" id="stats">
         <div className="stats-grid">
           <div className="stat-card glass-card">
@@ -74,7 +91,8 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* Features */}
+      {/* ========== FEATURES SECTION ========== */}
+      {/* Explains what the platform offers */}
       <section className="features-section" id="features">
         <div className="features-header">
           <h2>WHAT WE OFFER</h2>
@@ -105,7 +123,8 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* How it works */}
+      {/* ========== HOW IT WORKS SECTION ========== */}
+      {/* Three simple steps explained */}
       <section className="how-section" id="how">
         <div className="how-header">
           <h2>HOW IT WORKS</h2>
@@ -131,7 +150,7 @@ function LandingPage() {
         </div>
       </section>
 
-      {/* CTA */}
+      {/* ========== CALL TO ACTION SECTION ========== */}
       <section className="cta-section" id="cta">
         <h2>READY TO REPORT?</h2>
         <p>Your safety matters. Take the first step towards justice by reporting now.</p>
@@ -140,13 +159,14 @@ function LandingPage() {
         </button>
       </section>
 
-      {/* Footer */}
+      {/* ========== FOOTER ========== */}
       <footer className="landing-footer">
         <div className="footer-brand">CRIME<span>LENS</span></div>
         <p>© 2026 CrimeLens. All rights reserved. Digital Crime Reporting Portal.</p>
       </footer>
 
-      {/* Auth Modal */}
+      {/* ========== AUTH MODAL (Login/Register Popup) ========== */}
+      {/* Only renders when showAuth is true */}
       {showAuth && (
         <AuthModal
           mode={authMode}

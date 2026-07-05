@@ -1,4 +1,4 @@
-# Digital Crime Portal
+con# Digital Crime Portal
 
 A modern, full-stack web application designed to facilitate the reporting and tracking of digital crimes. The platform allows citizens to securely file complaints, track the status of their cases, and view their complaint history.
 
@@ -90,6 +90,12 @@ The React app will typically be available at `http://localhost:5173/`, communica
 ## 🤝 Contributing
 
 Contributions, issues, and feature requests are welcome!
+
+## Special Thanks
+
+- [Avinash Patel](https://github.com/Avinash231216221005)
+- [Chidrup Shrimali](https://github.com/Lord-Chidrup)
+
 
 ## 📝 License
 

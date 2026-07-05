@@ -1,15 +1,31 @@
+// ============================================
+// ComplaintDetail.jsx — Single Case Detail Page
+// ============================================
+// Shows full details of a single complaint/FIR:
+// - Tracking ID, type badge, status badge
+// - Visual status timeline (Pending → ... → Closed)
+// - Info grid (category, date, location)
+// - Description, evidence, suspect info, officer notes
+// - Evidence images gallery
+// ============================================
+
 import React, { useEffect, useState } from 'react';
 import { useParams, Link } from 'react-router-dom';
 import axios from 'axios';
 import './ComplaintDetail.css';
 
+// --- The 5 status steps a case can go through (in order) ---
 const STATUS_STEPS = ['Pending', 'Under Review', 'Investigating', 'Resolved', 'Closed'];
 
 function ComplaintDetail() {
+  // --- Get the complaint ID from the URL (e.g., /complaint/abc123) ---
   const { id } = useParams();
+
+  // --- Local state ---
   const [complaint, setComplaint] = useState(null);
   const [loading, setLoading] = useState(true);
 
+  // --- Fetch the complaint details when the page loads ---
   useEffect(() => {
     const fetchComplaint = async () => {
       try {
@@ -21,29 +37,36 @@ function ComplaintDetail() {
         setLoading(false);
       }
     };
+
     fetchComplaint();
   }, [id]);
 
+  // --- Determine if a timeline step is completed, active, or upcoming ---
+  // Used to style the status timeline visually
   const getStepState = (stepStatus) => {
     if (!complaint) return '';
-    const currentIdx = STATUS_STEPS.indexOf(complaint.status);
-    const stepIdx = STATUS_STEPS.indexOf(stepStatus);
-    if (stepIdx < currentIdx) return 'completed';
-    if (stepIdx === currentIdx) return 'active';
-    return '';
+
+    const currentIndex = STATUS_STEPS.indexOf(complaint.status);
+    const stepIndex = STATUS_STEPS.indexOf(stepStatus);
+
+    if (stepIndex < currentIndex) return 'completed';  // Already passed this step
+    if (stepIndex === currentIndex) return 'active';    // Currently at this step
+    return '';                                           // Not reached yet
   };
 
+  // --- Get the CSS class for a status badge ---
   const getStatusBadge = (status) => {
-    const map = {
+    const statusClasses = {
       'Pending': 'badge-pending',
       'Under Review': 'badge-review',
       'Investigating': 'badge-investigating',
       'Resolved': 'badge-resolved',
       'Closed': 'badge-closed',
     };
-    return `badge ${map[status] || 'badge-pending'}`;
+    return `badge ${statusClasses[status] || 'badge-pending'}`;
   };
 
+  // --- Format a date into a readable string with time ---
   const formatDate = (date) => {
     return new Date(date).toLocaleDateString('en-IN', {
       day: '2-digit',
@@ -54,6 +77,7 @@ function ComplaintDetail() {
     });
   };
 
+  // --- Loading state ---
   if (loading) {
     return (
       <div className="page-wrapper">
@@ -62,6 +86,7 @@ function ComplaintDetail() {
     );
   }
 
+  // --- Case not found ---
   if (!complaint) {
     return (
       <div className="page-wrapper">
@@ -78,12 +103,16 @@ function ComplaintDetail() {
 
   return (
     <div className="page-wrapper">
+
+      {/* Back button */}
       <div className="detail-header">
         <Link to="/my-complaints" className="detail-back">← Back</Link>
       </div>
 
       <div className="glass-card">
-        {/* Title Section */}
+
+        {/* ========== TITLE SECTION ========== */}
+        {/* Shows tracking ID, type badge, status badge, and title */}
         <div className="detail-title-section">
           <div className="detail-title-meta">
             <span className="detail-tracking">{complaint.trackingId}</span>
@@ -95,7 +124,8 @@ function ComplaintDetail() {
           <h1>{complaint.title}</h1>
         </div>
 
-        {/* Status Timeline */}
+        {/* ========== STATUS TIMELINE ========== */}
+        {/* Visual progress bar showing case status */}
         <div className="detail-timeline">
           {STATUS_STEPS.map((step) => (
             <div key={step} className={`detail-timeline-step ${getStepState(step)}`}>
@@ -107,13 +137,13 @@ function ComplaintDetail() {
           ))}
         </div>
 
-        {/* Info Grid */}
+        {/* ========== INFO GRID ========== */}
+        {/* Quick facts about the case */}
         <div className="detail-info-grid">
           <div className="detail-info-item">
             <div className="detail-info-label">Category</div>
             <div className="detail-info-value">{complaint.category}</div>
           </div>
-
           <div className="detail-info-item">
             <div className="detail-info-label">Filed On</div>
             <div className="detail-info-value">{formatDate(complaint.date)}</div>
@@ -126,13 +156,13 @@ function ComplaintDetail() {
           )}
         </div>
 
-        {/* Description */}
+        {/* ========== DESCRIPTION ========== */}
         <div className="detail-content-section">
           <h3>Description</h3>
           <p>{complaint.description}</p>
         </div>
 
-        {/* Evidence */}
+        {/* ========== EVIDENCE DETAILS (text) ========== */}
         {complaint.evidence && (
           <div className="detail-content-section">
             <h3>Evidence Details</h3>
@@ -140,7 +170,8 @@ function ComplaintDetail() {
           </div>
         )}
 
-        {/* Evidence Images */}
+        {/* ========== EVIDENCE IMAGES ========== */}
+        {/* Shows uploaded images in a grid — click to open full size */}
         {complaint.evidenceImages && complaint.evidenceImages.length > 0 && (
           <div className="detail-content-section">
             <h3>Evidence Images</h3>
@@ -154,7 +185,7 @@ function ComplaintDetail() {
           </div>
         )}
 
-        {/* Suspect Info */}
+        {/* ========== SUSPECT INFORMATION ========== */}
         {complaint.suspectInfo && (
           <div className="detail-content-section">
             <h3>Suspect Information</h3>
@@ -162,7 +193,7 @@ function ComplaintDetail() {
           </div>
         )}
 
-        {/* Officer Notes */}
+        {/* ========== OFFICER NOTES ========== */}
         {complaint.officerNotes && (
           <div className="detail-content-section">
             <h3>Officer Notes</h3>

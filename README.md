@@ -1,4 +1,4 @@
-con# Digital Crime Portal
+# Digital Crime Portal
 
 A modern, full-stack web application designed to facilitate the reporting and tracking of digital crimes. The platform allows citizens to securely file complaints, track the status of their cases, and view their complaint history.
 
